@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>:: VIBRATION RESPONSE ANALYZER ::</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    
+    <style>
+        /* Retro Windows/Toolbox Styling based on the image */
+        body {
+            font-family: 'Verdana', Arial, sans-serif;
+            background-color: #D6D3CE; /* Light Gray/Silver - Classic Windows background */
+            color: #000000;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .window-frame {
+            width: 700px; /* Adjusted width to match image proportions */
+            margin: 0 auto;
+            border: 1px solid #7F7F7F;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.5); /* Simple shadow */
+            background-color: #EEEEEE; /* Inner window background */
+        }
+        
+        /* Blue Title Bar */
+        .title-bar {
+            background-color: #00008B; /* Dark Blue */
+            color: white;
+            padding: 4px 10px;
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .title-bar-text {
+            color: #FFFFFF;
+            padding-left: 5px;
+        }
+        
+        .title-bar-controls button {
+            background-color: #C0C0C0;
+            border: 1px outset #FFFFFF;
+            font-size: 10px;
+            padding: 0 5px;
+            cursor: default;
+        }
+
+        .content {
+            padding: 15px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #00008B; /* Blue like the image */
+            text-align: left;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        /* Styling for the small, recessed buttons in the header */
+        .header-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+        .header-buttons button {
+            background-color: #C0C0C0;
+            border: 2px outset #FFFFFF;
+            font-size: 12px;
+            padding: 3px 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .input-sidebar {
+            float: left;
+            width: 150px;
+            padding: 5px;
+            font-size: 12px;
+        }
+        
+        .slider-row {
+            clear: both;
+            margin-bottom: 15px;
+            border: 1px solid #A0A0A0; /* Simple separator */
+            padding: 5px;
+            background-color: #E0E0E0;
+        }
+        
+        input[type="range"] {
+            width: 90%;
+            margin: 0;
+        }
+
+        .main-panel {
+            margin-left: 170px;
+            padding-left: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            border: 2px solid #000000;
+        }
+
+        th, td {
+            border: 1px solid #CCCCCC;
+            padding: 6px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #DDDDDD;
+            font-weight: bold;
+        }
+        
+        .table-container {
+            border: 1px solid #7F7F7F;
+            margin-bottom: 15px;
+            background-color: white;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #00008B;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .graph-container {
+            border: 1px solid #00AA00; /* Green border for graph area */
+            padding: 10px;
+            background-color: #DDFFDD; /* Pale green background for graph area */
+        }
+        
+        .chart-box {
+            background-color: white;
+            padding: 10px;
+            border: 1px solid #7F7F7F;
+        }
+
+        .footer-note {
+            background-color: red;
+            color: yellow;
+            font-weight: bold;
+            text-align: center;
+            padding: 5px;
+            font-size: 12px;
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+        }
+
+        /* Fixing the LaTeX Symbols in the table */
+        #symbol-omega { font-style: italic; }
+        #symbol-zeta { font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="window-frame">
+    <div class="title-bar">
+        <span class="title-bar-text">VIBRATION RESPONSE ANALYZER</span>
+        <div class="title-bar-controls">
+            <button>_</button>
+            <button>&times;</button>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div class="input-sidebar">
+            <div style="border: 2px solid #7F7F7F; padding: 5px; background-color: #C0C0C0; margin-bottom: 10px;">
+                <label for="mass">Mass:</label> <span id="massValueLabel">5.0</span> kg <br>
+                <input type="range" id="mass" min="1" max="10" step="0.1" value="5.0" oninput="updateValues();">
+                
+                <label for="stiffness">Stiffness:</label> <span id="stiffnessValueLabel">55.0</span> N/m <br>
+                <input type="range" id="stiffness" min="10" max="100" step="0.5" value="55.0" oninput="updateValues();">
+                
+                <label for="damping">Damping:</label> <span id="dampingValueLabel">1.2</span> Ns/m <br>
+                <input type="range" id="damping" min="0.1" max="5.0" step="0.1" value="1.2" oninput="updateValues();">
+                
+                <button onclick="calculateResponse();" style="background-color: #C0C0C0; border: 2px outset #FFFFFF; padding: 3px 8px; cursor: pointer; font-weight: bold; margin-top: 10px; width: 100%;">Run Simulation</button>
+            </div>
+            
+            <p style="font-size: 12px; margin-top: 5px;">
+                **Initial State**
+                <br>5.0 kg
+                <br>55.0 N/m
+                <br>1.2 Ns/m
+            </p>
+        </div>
+
+        <div class="main-panel">
+            <div class="header-buttons">
+                <button>Model</button>
+                <button>Settings</button>
+                <button>Help</button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Value</th>
+                            <th>Interpretation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span id="symbol-omega">$\omega_n$</span></td> 
+                            <td id="omegaN">3.317 rad/s</td>
+                            <td rowspan="2"><strong id="dampingState">Underdamped - Oscillatory Decay</strong></td>
+                        </tr>
+                        <tr>
+                            <td><span id="symbol-zeta">$\zeta$</span></td>
+                            <td id="zeta">0.036</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2>Displacement vs. Time Graph</h2>
+            <div class="graph-container">
+                <p style="text-align: center; font-weight: bold; margin: 0;">System Response</p>
+                <div class="chart-box">
+                    <canvas id="vibrationChart"></canvas>
+                </div>
+                <p style="text-align: center; margin-top: 5px; font-size: 12px;">Time (s) &rarr; / Displacement (m) &uarr;</p>
+                <p style="text-align: center; font-size: 12px; margin: 0;">Current Damping State: <strong id="currentGraphState">Underdamped</strong></p>
+            </div>
+        </div>
+        
+        <div style="clear: both;"></div> </div>
+</div>
+
+<div class="footer-note">
+    !!! WARNING: This is a beta software, do not trust for critical design. !!!
+</div>
+
+<script>
+    let vibrationChart; // Global chart object
+
+    function createChart(dataPoints, label) {
+        const ctx = document.getElementById('vibrationChart').getContext('2d');
+        
+        // Destroy existing chart instance if it exists
+        if (vibrationChart) {
+            vibrationChart.destroy();
+        }
+
+        vibrationChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: dataPoints.map(p => p.t.toFixed(2)),
+                datasets: [{
+                    label: label,
+                    data: dataPoints.map(p => p.x),
+                    borderColor: 'rgb(0, 0, 150)', // Blue line
+                    borderWidth: 2,
+                    fill: false,
+                    pointRadius: 0 // No points for a clean line
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        title: {
+                            display: true,
+                            text: 'Time (s)',
+                            font: { size: 10 }
+                        },
+                        ticks: { font: { size: 10 } }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Displacement (m)',
+                            font: { size: 10 }
+                        },
+                        ticks: { font: { size: 10 } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Displacement vs. Time',
+                        font: { size: 12, weight: 'bold' }
+                    }
+                }
+            }
+        });
+        // Set fixed size after chart creation for consistent look
+        document.getElementById('vibrationChart').style.height = '250px';
+    }
+
+    // Function to calculate and plot the SDOF response
+    function calculateResponse() {
+        const m = parseFloat(document.getElementById('mass').value);
+        const k = parseFloat(document.getElementById('stiffness').value);
+        const c = parseFloat(document.getElementById('damping').value);
+
+        const omega_n = Math.sqrt(k / m);
+        const c_c = 2 * Math.sqrt(k * m);
+        const zeta = c / c_c;
+        const x0 = 1.0; // Assume initial displacement of 1.0m
+        const v0 = 0;   // Assume initial velocity of 0 m/s
+        
+        let dampingStateText = "";
+        let graphLabel = "";
+        const dataPoints = [];
+        const dt = 0.05; // Time step
+        let maxT = 15;   // Total time
+
+        if (zeta < 1) {
+            // Underdamped Case
+            dampingStateText = "Underdamped - Oscillatory Decay";
+            graphLabel = "Underdamped Free Vibration";
+            const omega_d = omega_n * Math.sqrt(1 - zeta * zeta);
+            const A = x0;
+            const B = (v0 + zeta * omega_n * x0) / omega_d;
+            
+            for (let t = 0; t <= maxT; t += dt) {
+                const x = Math.exp(-zeta * omega_n * t) * (A * Math.cos(omega_d * t) + B * Math.sin(omega_d * t));
+                dataPoints.push({ t: t, x: x });
+            }
+
+        } else if (zeta === 1) {
+            // Critically Damped Case
+            dampingStateText = "Critically Damped - Fastest non-oscillatory return";
+            graphLabel = "Critically Damped Free Vibration";
+            for (let t = 0; t <= maxT; t += dt) {
+                const x = Math.exp(-omega_n * t) * (x0 + (v0 + omega_n * x0) * t);
+                dataPoints.push({ t: t, x: x });
+            }
+
+        } else { // zeta > 1
+            // Overdamped Case
+            dampingStateText = "Overdamped - Slow, non-oscillatory return";
+            graphLabel = "Overdamped Free Vibration";
+            const s1 = -zeta * omega_n + omega_n * Math.sqrt(zeta * zeta - 1);
+            const s2 = -zeta * omega_n - omega_n * Math.sqrt(zeta * zeta - 1);
+            const A1 = (v0 - s2 * x0) / (s1 - s2);
+            const A2 = x0 - A1;
+
+            for (let t = 0; t <= maxT; t += dt) {
+                const x = A1 * Math.exp(s1 * t) + A2 * Math.exp(s2 * t);
+                dataPoints.push({ t: t, x: x });
+            }
+        }
+
+        // Update the results table and graph state
+        document.getElementById('omegaN').textContent = omega_n.toFixed(3) + ' rad/s';
+        document.getElementById('zeta').textContent = zeta.toFixed(3);
+        document.getElementById('dampingState').textContent = dampingStateText;
+        document.getElementById('currentGraphState').textContent = dampingStateText.split(' - ')[0];
+
+        // Draw the chart
+        createChart(dataPoints, graphLabel);
+    }
+
+    // Function to update the displayed slider values
+    function updateValues() {
+        document.getElementById('massValueLabel').textContent = parseFloat(document.getElementById('mass').value).toFixed(1);
+        document.getElementById('stiffnessValueLabel').textContent = parseFloat(document.getElementById('stiffness').value).toFixed(1);
+        document.getElementById('dampingValueLabel').textContent = parseFloat(document.getElementById('damping').value).toFixed(1);
+        
+        // Clear graph on parameter change
+        if (vibrationChart) {
+            vibrationChart.destroy();
+            vibrationChart = null;
+        }
+        document.getElementById('dampingState').textContent = "---";
+        document.getElementById('currentGraphState').textContent = "---";
+    }
+
+    // Initialize the page with default values
+    window.onload = function() {
+        updateValues(); // Set initial text values
+        calculateResponse(); // Run initial calculation and draw chart
+    };
+</script>
+
+</body>
+</html>
